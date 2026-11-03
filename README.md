@@ -1,4 +1,4 @@
-# Simple-project-Product-Management-CRUDS
+# Simple-project-Products-Management-CRUDS
 
 
 # Products Management - CRUD
