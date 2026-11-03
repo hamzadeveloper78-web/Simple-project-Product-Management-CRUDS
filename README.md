@@ -31,7 +31,7 @@ A simple CRUD project for managing products using HTML, CSS and JavaScript.
 
 ## Run Project
 
-Download or clone the repository, then open `Crud.html` in your browser.
+Download or clone the repository, then open `index.html` in your browser.
 
 ## Notes
 
