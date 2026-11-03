@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUDS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body dir="rtl">
+    
+    <main class="crud">
+        <div class="head">
+            
+            <p >ادارة المنتجات CRUDS</p>
+        </div>
+        <div class="input">
+            <input  id="title" type="text" placeholder="اسم المنتج">
+            <div class="price">
+                <input onkeyup="getTotal()" id="price" type="number" placeholder="السعر">
+                <input onkeyup="getTotal()" id="taxes" type="number" placeholder="الضرائب">
+                <input onkeyup="getTotal()" id="ads" type="number" placeholder="الاعلانات">
+                <input onkeyup="getTotal()" id="discount" type="number" placeholder="الخصم">
+                <small   id="total"></small>
+            </div>
+            <input id="count" type="number" placeholder="العدد">
+            <input id="category" type="text" placeholder="القسم">
+            <input id="photoProduct" type="file" placeholder="صورة المنتج">
+            <button id="submit" >اضافة</button>
+        </div>
+        <div class="tables-product">
+            <div class="searchBlock">
+                <input onkeyup="searchData(this.value)" type="text" id="search" placeholder="بحث عن منتج ">
+                <div class="btnSearch">
+                   <button onclick="getSearchMode(this.id)" id="searchByTitle" class="searchByTitle">البحث بواسطة الاسم</button>
+                   <button onclick="getSearchMode(this.id)" id="searchByCtegaory" class="searchByCtegaory">البحث في الاقسام</button>
+                </div>
+                <div id="btnDeleteAll">
+                </div>
+                <table>
+                    <tr>
+                        <th>الرقم التسلسلي</th>
+                        <th>اسم المنتج</th>
+                        <th>السعر</th>
+                        <th>الضريبة</th>
+                        <th>رسوم اعلانات</th>
+                        <th>الخصم</th>
+                        <th>السعرالنهائي</th>
+                        <th>الصورة</th>
+                        <th>القسم</th>
+                        <th>تعديل</th>
+                        <th>حذف</th>
+                    </tr>
+                    <tbody id="table-products"> 
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+    <script src="javascript/main.js"></script>
+</body>
+
+</html>
