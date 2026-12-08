@@ -1,13 +1,8 @@
-//get total
-//create product
-//save localstorage
-//clear input
-//read
-//count
-//delete
-//ubdate
-//search
-//validt data
+
+// ================================
+// 1. Get Elements
+// ================================
+
 let title = document.getElementById("title");
 let price = document.getElementById("price");
 let taxes = document.getElementById("taxes");
@@ -16,39 +11,73 @@ let discount = document.getElementById("discount");
 let total = document.getElementById("total");
 let count = document.getElementById("count");
 let category = document.getElementById("category");
-let photoProduct = document.getElementById("photoProduct")
-let submit = document.getElementById("submit")
-let temp = total;
+let photoProduct = document.getElementById("photoProduct");
+let submit = document.getElementById("submit");
+let search = document.getElementById("search");
+
 let modeSearch = "title";
 let mode = "create";
 let t;
-// console.log(title, price, taxes, ads, discount, total, count, category, photoProduct, submit);
-function getTotal() {
-    if (price.value != "") {
-        let result = (+price.value + +taxes.value + +ads.value) - +discount.value;
-        total.innerHTML = result;
-        total.style.backgroundColor = "rgba(17, 165, 128, 0.48)";
-    }
-    else {
-        total.style.backgroundColor = "rgba(238, 3, 27, 0.366)";
-        total.innerHTML = "";
 
-    }
-};
 
-//create new product
+// ================================
+// 2. Load Data From LocalStorage
+// ================================
+
 let dataPro;
-if (localStorage.product != null) {
-    dataPro = JSON.parse(localStorage.product);
+
+if (localStorage.getItem("product") != null) {
+    dataPro = JSON.parse(localStorage.getItem("product"));
 }
 else {
     dataPro = [];
 }
 
+// ================================
+// 3. Get Total
+// ================================
+function getTotal() {
 
+    if (price.value != "") {
+        let result =
+            (+price.value + +taxes.value + +ads.value)
+            - +discount.value;
+        total.innerHTML = resultك
+      total.style.backgroundColor =
+            "rgba(17, 165, 128, 0.48)";
+    }
+    else {
+        total.innerHTML = "";
+        total.style.backgroundColor ="rgba(238, 3, 27, 0.366)";
+    }
+}
+
+// ================================
+// 4. Validate Data
+// ================================
+function validData(newProduct) {
+    if (
+        newProduct.title === "" ||
+        newProduct.price === "" ||
+        newProduct.taxes === "" ||
+        newProduct.ads === "" ||
+        newProduct.discount === "" ||
+        newProduct.category === ""
+    ) {
+     alert("لديك حقول فارغة");
+        return false;
+    }
+    if (mode === "create" &&
+        (count.value === "" || +count.value < 1 ||
+            !Number.isInteger(+count.value))) {
+        alert("أدخل عدد منتجات صحيح");
+        return false;
+    }
+    return true;
+}
+// 5. Create Product
 submit.onclick = function () {
     let file = photoProduct.files[0];
-
     let newProduct = {
         title: title.value.toLowerCase(),
         price: price.value,
@@ -58,45 +87,34 @@ submit.onclick = function () {
         total: total.innerHTML,
         count: count.value,
         category: category.value.toLowerCase(),
-        photoProduct: "",
-        
-        stateCell: function () {
-            if (this.title === "" || this.price === "" ||
-                this.taxes === "" || this.ads === "" ||
-                this.discount === "" || this.category === "" ||
-                this.count === "") {
-                alert("لديك حقول فارغة");
-                return false;
-            }
-            return true;
-        },
+        photoProduct: ""
     };
-
-    if (newProduct.stateCell()) {
-
-        if (file) {
-            let reader = new FileReader();
-
-            reader.onload = function () {
-                newProduct.photoProduct = reader.result;
-                saveProduct();
-            };
-
-            reader.readAsDataURL(file);
-        }
-        else if (mode === "update") {
-            newProduct.photoProduct = dataPro[t].photoProduct;
-            saveProduct();
-        }
-        else {
-            alert("اختر صورة المنتج");
-        }
+    if (!validData(newProduct)) {
+        return;
     }
-
+    // If user selects a new image
+    if (file) {
+        let reader = new FileReader();
+        reader.onload = function () {
+            newProduct.photoProduct = reader.result;
+            saveProduct();
+        };
+        reader.readAsDataURL(file);
+    }
+    // If update without selecting a new image
+    else if (mode === "update") {
+        newProduct.photoProduct =dataPro[t].photoProduct;
+        saveProduct();
+    }
+    // Image is required when creating
+    else {
+        alert("اختر صورة المنتج");
+    }
+    // 6. Save Product
     function saveProduct() {
         if (mode === "create") {
-            for (let i = 0; i < newProduct.count; i++) {
-                dataPro.push({...newProduct});
+            for (let i = 0; i < +newProduct.count; i++) {
+                dataPro.push({ ...newProduct });
             }
         }
         else {
@@ -105,15 +123,12 @@ submit.onclick = function () {
             submit.innerHTML = "اضافة";
             count.style.display = "block";
         }
-
-        localStorage.setItem("product", JSON.stringify(dataPro));
-
-        clearInput();
+        localStorage.setItem("product",JSON.stringify(dataPro));
         showProduct();
+        clearInput();
     }
 };
-
-//clear inputs after addtion product
+// 7. Clear Inputs
 function clearInput() {
     title.value = "";
     price.value = "";
@@ -122,14 +137,14 @@ function clearInput() {
     discount.value = "";
     total.innerHTML = "";
     count.value = "";
-    category.value = "";
-    photoProduct.value = "";
+   category.value = "";
+     photoProduct.value = "";
+    total.style.backgroundColor =
+        "rgba(238, 3, 27, 0.366)";
 }
-
-//update product
+// 8. Show Products
 function showProduct() {
-    getTotal();
-    tbody = ``;
+    let tbody = "";
     for (let i = 0; i < dataPro.length; i++) {
         tbody += `
             <tr>
@@ -140,35 +155,71 @@ function showProduct() {
                 <td>${dataPro[i].ads}</td>
                 <td>${dataPro[i].discount}</td>
                 <td>${dataPro[i].total}</td>
-                <td><img style="width: 70px; border-radius: 10px;" src="${dataPro[i].photoProduct}" alt=""></td>
+                <td>
+                    <img
+                        style="width:70px; border-radius:10px;"
+                        src="${dataPro[i].photoProduct}"
+                        alt=""
+                    >
+                </td>
                 <td>${dataPro[i].category}</td>
-                <td><button onclick="updateProduct(${i})">تعديل</button></td>
-                <td><button onclick="deleteProduct(${i})">حذف</button></td>
+                <td>
+                    <button onclick="updateProduct(${i})">
+                        تعديل
+                    </button>
+                </td>
+                <td>
+                    <button onclick="deleteProduct(${i})">
+                        حذف
+                    </button>
+                </td>
             </tr>
-            `
-
+        `;
     }
     document.getElementById("table-products").innerHTML = tbody;
-    let btnDeleteAll = document.getElementById("btnDeleteAll")
+    // Delete All Button
+    let btnDeleteAll =
+        document.getElementById("btnDeleteAll");
     if (dataPro.length > 0) {
-        btnDeleteAll.innerHTML = `<button onclick="daletaAll()">  حذف الكل (${dataPro.length}) </button>`;
+        btnDeleteAll.innerHTML = `
+            <button onclick="daletaAll()">
+                حذف الكل (${dataPro.length})
+            </button>
+        `;
     }
     else {
-        btnDeleteAll.innerHTML = ""
+        btnDeleteAll.innerHTML = "";
     }
-
 }
+// ================================
+// 9. Delete One Product
+// ================================
 function deleteProduct(index) {
     dataPro.splice(index, 1);
-    localStorage.product = JSON.stringify(dataPro);
+    localStorage.setItem(
+        "product",
+        JSON.stringify(dataPro)
+    );
     showProduct();
 }
+// ================================
+// 10. Delete All Products
+// ================================
 function daletaAll() {
-    localStorage.clear();
-    dataPro.splice(0)
+    dataPro.splice(0);
+    localStorage.setItem(
+        "product",
+        JSON.stringify(dataPro)
+    );
+    mode = "create";
+    submit.innerHTML = "اضافة";
+    count.style.display = "block";
+    clearInput();
     showProduct();
 }
-//update product
+// ================================
+// 11. Update Product
+// ================================
 function updateProduct(i) {
     title.value = dataPro[i].title;
     price.value = dataPro[i].price;
@@ -178,78 +229,86 @@ function updateProduct(i) {
     getTotal();
     count.style.display = "none";
     category.value = dataPro[i].category;
+    // Image cannot be assigned to file input
     submit.innerHTML = "تعديل";
     t = i;
     mode = "update";
     scroll({
         top: 0,
-        behavior: "smooth",
+        behavior: "smooth"
     });
 }
+// ================================
+// 12. Search Mode
+// ================================
 function getSearchMode(id) {
-    let search = document.getElementById("search");
-    for (let i = 0; i < dataPro.length; i++) {
-        if (id === "searchByTitle") {
-            mode = "title";
-            search.placeholder = "البحث بالاسم";
-        }
-        else {
-            mode = "catogery";
-            search.placeholder = "البحث بواسطة القسم";
-        }
-        search.focus();
-        search.style.color = "black";
-        search.clear();
-        showProduct();
-
+    if (id === "searchByTitle") {
+        modeSearch = "title";
+        search.placeholder = "البحث بالاسم";
     }
+    else {
+        modeSearch = "category";
+        search.placeholder = "البحث بواسطة القسم";
+    }
+    search.value = "";
+    search.focus();
+    showProduct();
 }
+//================================
+// 13. Search Data
+// ================================
 function searchData(value) {
-    let tb = ``;
+    let tb = "";
     for (let i = 0; i < dataPro.length; i++) {
-        if (mode === "title") {
-
+        if (modeSearch === "title") {
             if (dataPro[i].title.includes(value.toLowerCase())) {
-                tb += `
-            <tr>
-                <td>${i + 1}</td>
-                <td>${dataPro[i].title}</td>
-                <td>${dataPro[i].price}</td>
-                <td>${dataPro[i].taxes}</td>
-                <td>${dataPro[i].ads}</td>
-                <td>${dataPro[i].discount}</td>
-                <td>${dataPro[i].total}</td>
-                <td><img style="width: 70px; border-radius: 10px;" src="${dataPro[i].photoProduct}" alt=""></td>
-                <td>${dataPro[i].category}</td>
-                <td><button onclick="updateProduct(${i})">تعديل</button></td>
-                <td><button onclick="deleteProduct(${i})">حذف</button></td>
-            </tr>
-            `
+                tb += getProductRow(i);
             }
         }
-
         else {
             if (dataPro[i].category.includes(value.toLowerCase())) {
-                tb += `
-            <tr>
-                <td>${i + 1}</td>
-                <td>${dataPro[i].title}</td>
-                <td>${dataPro[i].price}</td>
-                <td>${dataPro[i].taxes}</td>
-                <td>${dataPro[i].ads}</td>
-                <td>${dataPro[i].discount}</td>
-                <td>${dataPro[i].total}</td>
-                <td><img style="width: 70px; border-radius: 10px;" src="${dataPro[i].photoProduct}" alt=""></td>
-                <td>${dataPro[i].category}</td>
-                <td><button onclick="updateProduct(${i})">تعديل</button></td>
-                <td><button onclick="deleteProduct(${i})">حذف</button></td>
-            </tr>
-            `
+                tb += getProductRow(i);
             }
-
         }
     }
     document.getElementById("table-products").innerHTML = tb;
 }
+// ================================
+// 14. Product Row
+// ================================
+function getProductRow(i) {
+    return `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${dataPro[i].title}</td>
+            <td>${dataPro[i].price}</td>
+            <td>${dataPro[i].taxes}</td>
+            <td>${dataPro[i].ads}</td>
+            <td>${dataPro[i].discount}</td>
+            <td>${dataPro[i].total}</td>
+            <td>
+                <img
+                    style="width:70px; border-radius:10px;"
+                    src="${dataPro[i].photoProduct}"
+                    alt=""
+                >
+            </td>
+            <td>${dataPro[i].category}</td>
+            <td>
+                <button onclick="updateProduct(${i})">
+                    تعديل
+                </button>
+            </td>
+            <td>
+                <button onclick="deleteProduct(${i})">
+                    حذف
+                </button>
+            </td>
+        </tr>
+    `;
 
+}
+// ================================
+// 15. Initial Display
+// ================================
 showProduct();
